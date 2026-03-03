@@ -3,7 +3,7 @@ import { assertRequiredConfig, config } from './config.js';
 import { getWorkflowStates, markIssueDone } from './linear.js';
 import { notifyOpenClaw, verifyLinearSignature } from './openclaw.js';
 
-assertRequiredConfig();
+assertRequiredConfig({ requireWebhookSecret: true });
 
 const app = express();
 

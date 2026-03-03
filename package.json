@@ -5,7 +5,8 @@
   "description": "Linear webhook bridge for OpenClaw task notifications and auto-complete callback",
   "type": "module",
   "scripts": {
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "poll": "node src/poller.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

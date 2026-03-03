@@ -48,3 +48,49 @@ export async function markIssueDone(apiKey, issueId, stateId) {
   const data = await linearRequest(apiKey, mutation, { id: issueId, stateId });
   return Boolean(data?.issueUpdate?.success);
 }
+
+export async function listAssignedOpenIssues(apiKey, first = 50) {
+  const query = `
+    query AssignedIssues($first: Int!) {
+      viewer {
+        id
+        name
+        assignedIssues(first: $first) {
+          nodes {
+            id
+            identifier
+            title
+            url
+            priority
+            priorityLabel
+            updatedAt
+            createdAt
+            assignee {
+              id
+              name
+              email
+            }
+            team {
+              id
+              name
+            }
+            state {
+              id
+              name
+              type
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  const data = await linearRequest(apiKey, query, { first });
+  const issues = data?.viewer?.assignedIssues?.nodes || [];
+
+  // Keep only active issues; completed/canceled should not trigger work.
+  return issues.filter((issue) => {
+    const t = String(issue?.state?.type || '').toLowerCase();
+    return t !== 'completed' && t !== 'canceled';
+  });
+}
