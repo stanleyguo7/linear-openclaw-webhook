@@ -1,0 +1,14 @@
+{
+  "name": "linear-openclaw-webhook",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Linear webhook bridge for OpenClaw task notifications and auto-complete callback",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
