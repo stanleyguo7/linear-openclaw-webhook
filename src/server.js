@@ -3,7 +3,7 @@ import { assertRequiredConfig, config } from './config.js';
 import { getWorkflowStates, markIssueDone } from './linear.js';
 import { notifyOpenClaw, verifyLinearSignature } from './openclaw.js';
 
-assertRequiredConfig({ requireWebhookSecret: true });
+assertRequiredConfig();
 
 const app = express();
 
@@ -17,6 +17,13 @@ app.get('/health', (_req, res) => {
 
 app.post('/webhook/linear', async (req, res) => {
   try {
+    if (!config.linearWebhookSecret) {
+      return res.status(400).json({
+        ok: false,
+        error: 'LINEAR_WEBHOOK_SECRET is not configured; webhook mode disabled'
+      });
+    }
+
     const signature = req.header('linear-signature') || '';
     const rawBody = req.body instanceof Buffer ? req.body : Buffer.from('');
 

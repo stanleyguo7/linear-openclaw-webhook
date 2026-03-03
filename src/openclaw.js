@@ -1,5 +1,9 @@
 import crypto from 'crypto';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
 import { config } from './config.js';
+
+const execFileAsync = promisify(execFile);
 
 export function verifyLinearSignature(rawBody, signature) {
   const hmac = crypto
@@ -13,7 +17,7 @@ export function verifyLinearSignature(rawBody, signature) {
   return crypto.timingSafeEqual(a, b);
 }
 
-export async function notifyOpenClaw(issue, action = 'assigned') {
+function buildMessage(issue, action = 'assigned') {
   const title = `[Linear] ${issue.identifier} ${action}`;
   const text = [
     `Issue: ${issue.title}`,
@@ -23,6 +27,11 @@ export async function notifyOpenClaw(issue, action = 'assigned') {
     `Team: ${issue.team?.name || 'N/A'}`,
     `Assignee: ${issue.assignee?.name || 'N/A'}`
   ].join('\n');
+  return { title, text };
+}
+
+async function notifyByWebhook(issue, action) {
+  const { title, text } = buildMessage(issue, action);
 
   const resp = await fetch(config.notifyWebhookUrl, {
     method: 'POST',
@@ -43,8 +52,35 @@ export async function notifyOpenClaw(issue, action = 'assigned') {
 
   if (!resp.ok) {
     const body = await resp.text().catch(() => '');
-    throw new Error(`OpenClaw notify failed: ${resp.status} ${body}`);
+    throw new Error(`OpenClaw webhook notify failed: ${resp.status} ${body}`);
+  }
+}
+
+async function notifyByLocalCli(issue, action) {
+  const { title, text } = buildMessage(issue, action);
+  const payload = `${title}\n${text}`;
+
+  const { stderr } = await execFileAsync(config.openclawCliPath, [
+    'system',
+    'event',
+    '--text',
+    payload,
+    '--mode',
+    'now'
+  ]);
+
+  if (stderr && stderr.trim()) {
+    console.warn('[openclaw-cli] stderr:', stderr.trim());
+  }
+}
+
+export async function notifyOpenClaw(issue, action = 'assigned') {
+  // Prefer explicit webhook if configured. Otherwise use local OpenClaw CLI.
+  if (config.notifyWebhookUrl) {
+    await notifyByWebhook(issue, action);
+    return { method: 'webhook' };
   }
 
-  return true;
+  await notifyByLocalCli(issue, action);
+  return { method: 'local-cli' };
 }

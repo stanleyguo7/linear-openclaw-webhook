@@ -17,8 +17,10 @@ cp .env.example .env
 Fill `.env`:
 
 - `LINEAR_API_KEY` (required)
-- `OPENCLAW_NOTIFY_WEBHOOK_URL` (required)
 - `LINEAR_WEBHOOK_SECRET` (required only for webhook mode)
+- OpenClaw notify target (choose one):
+  - local CLI mode (recommended, same machine): `OPENCLAW_CLI_PATH=openclaw`
+  - remote webhook mode (optional): `OPENCLAW_NOTIFY_WEBHOOK_URL=...`
 
 ## Mode A: Webhook mode (keep enabled)
 

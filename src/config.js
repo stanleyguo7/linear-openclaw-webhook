@@ -9,6 +9,7 @@ export const config = {
   linearDoneStateName: process.env.LINEAR_DONE_STATE_NAME || 'Done',
   notifyWebhookUrl: process.env.OPENCLAW_NOTIFY_WEBHOOK_URL || '',
   notifyBearerToken: process.env.OPENCLAW_NOTIFY_BEARER_TOKEN || '',
+  openclawCliPath: process.env.OPENCLAW_CLI_PATH || 'openclaw',
   pollIntervalSeconds: Number(process.env.POLL_INTERVAL_SECONDS || 180),
   pollStateFile: process.env.POLL_STATE_FILE || '.data/linear-poll-state.json'
 };
@@ -19,7 +20,6 @@ export function assertRequiredConfig({ requireWebhookSecret = false } = {}) {
     missing.push('LINEAR_WEBHOOK_SECRET');
   }
   if (!config.linearApiKey) missing.push('LINEAR_API_KEY');
-  if (!config.notifyWebhookUrl) missing.push('OPENCLAW_NOTIFY_WEBHOOK_URL');
 
   if (missing.length > 0) {
     throw new Error(`Missing required env vars: ${missing.join(', ')}`);
